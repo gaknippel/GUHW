@@ -1,0 +1,171 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{titling}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric}
+\setlength{\droptitle}{-3em}
+
+\title{HW-7}
+\author{
+Greyson Knippel \\[4pt]
+CPSC 321, Fall 2026\\[4pt]
+}
+\date{\today}
+
+% attribute / relation names in monospace
+\newcommand{\at}[1]{\texttt{#1}}
+
+% ERD shapes (lecture 20 style)
+\tikzset{
+  ent/.style={draw, thick, minimum width=2.4cm, minimum height=1cm},
+  rel/.style={draw, thick, diamond, aspect=2, inner sep=1pt, minimum width=2.6cm, minimum height=1.3cm},
+  att/.style={draw, ellipse, inner sep=1.5pt, font=\small},
+  card/.style={font=\small},
+}
+
+\begin{document}
+
+\maketitle
+
+%============================================================
+\section*{question 1}
+
+\begin{center}
+\begin{tikzpicture}
+  % entities + relationship
+  \node[ent] (roaster) at (0,0) {Roaster};
+  \node[rel] (produces) at (5,0) {produces};
+  \node[ent] (blend) at (10,0) {Blend};
+
+  % roaster attributes
+  \node[att] (rname) at (-1.5,1.7) {\underline{company\_name}};
+  \node[att] (ryear) at (0.6,2.4) {founding\_year};
+  \node[att] (rcity) at (-1.8,-1.7) {hq\_city};
+  \node[att] (rstate) at (0.6,-1.7) {hq\_state};
+  \foreach \a in {rname,ryear,rcity,rstate} \draw (roaster) -- (\a);
+
+  % relationship attribute
+  \node[att] (mname) at (5,1.8) {market\_name};
+  \draw (produces) -- (mname);
+
+  % blend attributes
+  \node[att] (btype) at (8.6,2.4) {\underline{type\_name}};
+  \node[att] (bacid) at (11.4,1.7) {acidity\_level};
+  \node[att] (bflav) at (8.4,-1.7) {flavor};
+  \node[att] (broast) at (10.4,-2.4) {roast\_type};
+  \node[att] (bdesc) at (11.8,-1.4) {description};
+  \foreach \a in {btype,bacid,bflav,broast,bdesc} \draw (blend) -- (\a);
+
+  % relationship lines + constraints
+  \draw (roaster) -- node[card, pos=0.15, above] {0..*} (produces);
+  \draw (produces) -- node[card, pos=0.85, above] {1..*} (blend);
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{1..* next to blend:} each roaster produces at least one blend
+    (only roasters that are currently producing are tracked), and can produce many.
+  \item \textbf{0..* next to roaster:} a blend can be produced by any number of
+    roasters, including none (blends are tracked even if nobody makes them).
+  \item \textbf{market\_name on produces:} the name depends on the roaster and
+    blend pair, not on either one alone, so it goes on the relationship.
+\end{itemize}
+
+%============================================================
+\section*{question 2}
+
+\begin{itemize}[leftmargin=*]
+  \item \at{Roaster(\underline{company\_name}, founding\_year, hq\_city, hq\_state)}
+  \item \at{Blend(\underline{type\_name}, acidity\_level, flavor, roast\_type, description)}
+  \item \at{Produces(\underline{company\_name, type\_name}, market\_name)}
+\end{itemize}
+
+\noindent\textbf{foreign keys:}
+\begin{itemize}[leftmargin=*]
+  \item \at{Produces.company\_name} references \at{Roaster(company\_name)}
+  \item \at{Produces.type\_name} references \at{Blend(type\_name)}
+\end{itemize}
+
+\noindent\textbf{not null:} every non key attribute is \at{NOT NULL}
+(\at{founding\_year}, \at{hq\_city}, \at{hq\_state}, \at{acidity\_level},
+\at{flavor}, \at{roast\_type}, \at{description}, \at{market\_name}).
+primary key attributes are already not null.
+
+\medskip
+\noindent\textbf{unique:} arent needed beyond primary keys.
+
+\medskip
+\noindent\textbf{not enforced:} the \at{1..*} next to blend says every roaster
+must produce at least one blend. nothing stops a row in \at{Roaster} that has
+no matching row in \at{Produces}, so this is not enforced.
+
+%============================================================
+\section*{question 3}
+
+\begin{center}
+\begin{tikzpicture}
+  % entities
+  \node[ent] (resort) at (5,0) {Resort};
+  \node[ent] (run) at (1,-5) {Run};
+  \node[ent] (lift) at (9,-5) {Lift};
+
+  % relationships
+  \node[rel] (hasrun) at (1,-2.3) {has\_run};
+  \node[rel] (haslift) at (9,-2.3) {has\_lift};
+  \node[rel] (serves) at (5,-3.9) {serves};
+  \node[rel] (connects) at (5,-6.1) {connects\_to};
+
+  % resort attributes
+  \node[att] (sname) at (2.6,1.4) {\underline{name}};
+  \node[att] (scounty) at (4.2,2.1) {county};
+  \node[att] (sstate) at (5.8,2.1) {state};
+  \node[att] (selev) at (7.6,1.4) {summit\_elevation};
+  \foreach \a in {sname,scounty,sstate,selev} \draw (resort) -- (\a);
+
+  % run attributes
+  \node[att] (rname) at (-1.6,-4.1) {\underline{run\_name}};
+  \node[att] (rdiff) at (-1.6,-5.4) {difficulty};
+  \node[att] (rlen) at (-0.6,-6.6) {length};
+  \foreach \a in {rname,rdiff,rlen} \draw (run) -- (\a);
+
+  % lift attributes
+  \node[att] (lname) at (11.6,-4.1) {\underline{lift\_name}};
+  \node[att] (lcap) at (11.6,-5.4) {capacity};
+  \node[att] (lchair) at (10.6,-6.6) {chair\_type};
+  \foreach \a in {lname,lcap,lchair} \draw (lift) -- (\a);
+
+  % resort owns runs / lifts
+  \draw (resort) -- node[card, pos=0.15, above left] {1..1} (hasrun);
+  \draw (hasrun) -- node[card, pos=0.75, left] {0..*} (run);
+  \draw (resort) -- node[card, pos=0.15, above right] {1..1} (haslift);
+  \draw (haslift) -- node[card, pos=0.75, right] {0..*} (lift);
+
+  % lift serves run (top of lift -> top of run)
+  \draw (run) -- node[card, pos=0.2, above] {0..*} (serves);
+  \draw (serves) -- node[card, pos=0.8, above] {0..*} (lift);
+
+  % run connects to lift (bottom of run -> lift entrance)
+  \draw (run) -- node[card, pos=0.2, below] {0..*} (connects);
+  \draw (connects) -- node[card, pos=0.8, below] {0..*} (lift);
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{1..1 next to resort:} every run (and every lift) belongs to
+    exactly one resort and cannot be shared.
+  \item \textbf{0..* next to run / lift on has\_run, has\_lift:} a resort can
+    have many runs and lifts, and a new resort can have none.
+  \item \textbf{serves:} a lift can serve many runs and a run can be served by
+    many lifts. some lifts serve no runs and some runs have no lift, so both
+    sides are \at{0..*}.
+  \item \textbf{connects\_to:} same idea for the bottom of a run to a lift
+    entrance. it is a separate relationship because a lift that serves a run
+    does not have to be reachable from that run, and vice versa.
+  \item \textbf{keys:} run names and lift names are unique across all resorts,
+    so run and lift are regular entities with their own keys (not weak).
+\end{itemize}
+
+\end{document}
