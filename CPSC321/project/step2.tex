@@ -1,0 +1,163 @@
+\documentclass[11pt]{article}
+\usepackage[landscape, margin=0.6in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric}
+\usepackage[normalem]{ulem} % \dashuline for partial keys
+\usepackage[hidelinks]{hyperref}
+
+\setlist{itemsep=1pt, topsep=2pt}
+\setlength{\parindent}{0pt}
+
+% ERD shapes (same as hw7, lecture 20 style)
+\tikzset{
+  ent/.style={draw, thick, minimum width=2.4cm, minimum height=1cm},
+  rel/.style={draw, thick, diamond, aspect=2, inner sep=1pt, minimum width=2.6cm, minimum height=1.3cm},
+  att/.style={draw, ellipse, inner sep=1.5pt, font=\small},
+  card/.style={font=\small},
+  % weak entity / identifying relationship = double border
+  weak/.style={double, double distance=1.5pt},
+}
+
+\title{\vspace{-2.5em}CPSC 321 project --- step 2\\[0.3em]
+\large ER diagram : steam library value \& backlog tracker}
+\author{Greyson Knippel}
+\date{November 24, 2026}
+
+\begin{document}
+\maketitle
+\vspace{-2em}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.9, transform shape]
+  % entities
+  \node[ent] (user) at (0,0) {User};
+  \node[ent] (game) at (10,0) {Game};
+  \node[ent] (dev) at (20,4.5) {Developer};
+  \node[ent] (pub) at (20,1.5) {Publisher};
+  \node[ent] (tag) at (20,-1.5) {Tag};
+  \node[ent] (genre) at (20,-4.5) {Genre};
+  \node[ent, weak] (price) at (10,-7) {PriceRecord};
+
+  % relationships
+  \node[rel] (owns) at (5,2.2) {owns};
+  \node[rel] (backlogs) at (5,-2.2) {backlogs};
+  \node[rel] (devby) at (15,4.5) {developed\_by};
+  \node[rel] (pubby) at (15,1.5) {published\_by};
+  \node[rel] (tagged) at (15,-1.5) {tagged};
+  \node[rel] (ingenre) at (15,-4.5) {in\_genre};
+  \node[rel, weak] (pricedat) at (10,-4) {priced\_at};
+
+  % user attributes
+  \node[att] (uid) at (-2.2,1.6) {\underline{user\_id}};
+  \node[att] (uname) at (-3,0.5) {username};
+  \node[att] (uemail) at (-3,-0.5) {email};
+  \node[att] (usteam) at (-2.2,-1.6) {steam\_id};
+  \foreach \a in {uid,uname,uemail,usteam} \draw (user) -- (\a);
+
+  % owns attributes (one purchase per user + game)
+  \node[att] (opaid) at (2.2,3.6) {price\_paid};
+  \node[att] (odate) at (4.4,4.4) {purchase\_date};
+  \node[att] (ohours) at (6.6,3.8) {hours\_played};
+  \foreach \a in {opaid,odate,ohours} \draw (owns) -- (\a);
+
+  % backlogs attributes
+  \node[att] (bprio) at (1.4,-3.4) {priority};
+  \node[att] (bstatus) at (2.0,-4.5) {status};
+  \node[att] (badded) at (3.2,-5.5) {date\_added};
+  \node[att] (btarget) at (6.1,-5.5) {target\_date};
+  \node[att] (bdone) at (6.6,-4.2) {completed\_date};
+  \foreach \a in {bprio,bstatus,badded,btarget,bdone} \draw (backlogs) -- (\a);
+
+  % game attributes
+  \node[att] (gid) at (7.3,2.7) {\underline{app\_id}};
+  \node[att] (gtitle) at (9.0,2.8) {title};
+  \node[att] (grel) at (10.3,3.8) {release\_date};
+  \node[att] (grev) at (11.6,2.6) {review\_pct};
+  \node[att] (gwin) at (7.3,-2.6) {on\_windows};
+  \node[att] (gmac) at (9.1,-3.0) {on\_mac};
+  \node[att] (glin) at (11.3,-2.6) {on\_linux};
+  \foreach \a in {gid,gtitle,grel,grev,gwin,gmac,glin} \draw (game) -- (\a);
+
+  % developer / publisher / tag / genre attributes
+  \node[att] (did) at (22.6,5.1) {\underline{dev\_id}};
+  \node[att] (dname) at (22.6,3.9) {name};
+  \node[att] (pid) at (22.6,2.1) {\underline{pub\_id}};
+  \node[att] (pname) at (22.6,0.9) {name};
+  \node[att] (tid) at (22.6,-0.9) {\underline{tag\_id}};
+  \node[att] (tname) at (22.6,-2.1) {name};
+  \node[att] (gnid) at (22.6,-3.9) {\underline{genre\_id}};
+  \node[att] (gnname) at (22.6,-5.1) {name};
+  \draw (dev) -- (did); \draw (dev) -- (dname);
+  \draw (pub) -- (pid); \draw (pub) -- (pname);
+  \draw (tag) -- (tid); \draw (tag) -- (tname);
+  \draw (genre) -- (gnid); \draw (genre) -- (gnname);
+
+  % price record attributes (recorded_date = partial key)
+  \node[att] (prdate) at (6.8,-7) {\dashuline{recorded\_date}};
+  \node[att] (prprice) at (12.6,-7) {price};
+  \foreach \a in {prdate,prprice} \draw (price) -- (\a);
+
+  % constraints
+  \draw (user) -- node[card, pos=0.25, above] {0..*} (owns);
+  \draw (owns) -- node[card, pos=0.75, above] {0..*} (game);
+  \draw (user) -- node[card, pos=0.25, below] {0..*} (backlogs);
+  \draw (backlogs) -- node[card, pos=0.75, below] {0..*} (game);
+  \draw (game) -- node[card, pos=0.75, above left] {1..*} (devby);
+  \draw (devby) -- node[card, pos=0.7, above] {1..1} (dev);
+  \draw (game) -- node[card, pos=0.7, above] {1..*} (pubby);
+  \draw (pubby) -- node[card, pos=0.7, above] {1..1} (pub);
+  \draw (game) -- node[card, pos=0.7, below] {1..*} (tagged);
+  \draw (tagged) -- node[card, pos=0.7, above] {0..*} (tag);
+  \draw (game) -- node[card, pos=0.75, above right] {1..*} (ingenre);
+  \draw (ingenre) -- node[card, pos=0.7, above] {1..*} (genre);
+  \draw (game) -- node[card, pos=0.55, right] {1..1} (pricedat);
+  \draw[double, double distance=1.5pt] (pricedat) -- node[card, pos=0.7, right=2pt] {1..*} (price);
+\end{tikzpicture}
+\end{center}
+
+\newpage
+\section*{design notes}
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{owns is a relationship, not an entity:} a user owns a game at
+    most once on steam, so the user and game pair identifies a purchase.
+    price\_paid, purchase\_date, and hours\_played depend on that pair, not on
+    the user or game alone, so they go on the relationship (UC1, UC3, UC7)
+  \item \textbf{owns, both 0..*:} a user can own any number of games (new users
+    own none yet), and a catalog game can be owned by any number of users,
+    including none (UC6 searches games the user does not own)
+  \item \textbf{backlogs, both 0..*:} a user's backlog can be empty, and a game
+    can be in any number of users' backlogs. priority, status, date\_added,
+    target\_date, and completed\_date depend on the user and game pair
+    (UC2--UC5)
+  \item \textbf{1..1 next to developer / publisher:} each game is stored with
+    one main developer and one publisher
+  \item \textbf{1..* next to game on developed\_by / published\_by:} developers
+    and publishers are only stored because a game in the catalog lists them, so
+    each has at least one game
+  \item \textbf{tagged:} a game can have any number of tags, including none
+    (\texttt{0..*} next to tag), and each stored tag is on at least one game
+    (\texttt{1..*} next to game) (UC5, UC6, UC8)
+  \item \textbf{in\_genre:} every steam game lists at least one genre
+    (\texttt{1..*} next to genre), and each stored genre has at least one game
+    (\texttt{1..*} next to game) (UC6, UC7)
+  \item \textbf{price record is weak:} a recorded\_date alone does not identify
+    a price record, but the game plus the recorded\_date does. so
+    \texttt{PriceRecord} is a weak entity, \texttt{priced\_at} is its
+    identifying relationship, and recorded\_date is a partial key (UC9)
+  \item \textbf{1..* next to price record:} the loading script records a price
+    when it adds a game, so every game has at least one. the current price is
+    the newest price record, so it is not stored again on game
+  \item \textbf{platforms as on\_windows / on\_mac / on\_linux:} steam only has
+    these three platforms, and the store API gives them as yes/no values
+    (UC6)
+\end{itemize}
+
+\textbf{not enforced by the diagram:} a user should only be able to backlog a
+game they own. the ER notation cannot say this, so it will be checked in the
+application.
+
+\end{document}
