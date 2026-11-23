@@ -1,0 +1,151 @@
+\documentclass{article}
+\usepackage{amsmath, amssymb}
+\usepackage[margin=1in]{geometry}
+
+\title{HW10}
+\author{
+Greyson Knippel \\[4pt]
+MATH 339 --- Gonzaga University \\[4pt]
+compiled with \LaTeX{}
+}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section*{27}
+
+\[
+T\left(\begin{bmatrix} x \\ y \\ z \end{bmatrix}\right) = \begin{bmatrix} 0 & -1 & -1 \\ 2 & 0 & 2 \\ 1 & 1 & -3 \end{bmatrix} \begin{bmatrix} x \\ y \\ z \end{bmatrix}
+\]
+
+row reduce to find the pivots:
+\[
+\begin{bmatrix} 0 & -1 & -1 \\ 2 & 0 & 2 \\ 1 & 1 & -3 \end{bmatrix}
+\xrightarrow{R_1 \leftrightarrow R_3}
+\begin{bmatrix} 1 & 1 & -3 \\ 2 & 0 & 2 \\ 0 & -1 & -1 \end{bmatrix}
+\xrightarrow{R_2 - 2R_1}
+\begin{bmatrix} 1 & 1 & -3 \\ 0 & -2 & 8 \\ 0 & -1 & -1 \end{bmatrix}
+\xrightarrow{R_2 \leftrightarrow R_3}
+\begin{bmatrix} 1 & 1 & -3 \\ 0 & -1 & -1 \\ 0 & -2 & 8 \end{bmatrix}
+\xrightarrow{R_3 - 2R_2}
+\begin{bmatrix} 1 & 1 & -3 \\ 0 & -1 & -1 \\ 0 & 0 & 10 \end{bmatrix}
+\]
+
+every column has a pivot, so
+\begin{itemize}
+\item no free variables so the only solution to $T(\mathbf{v}) = \mathbf{0}$ is $\mathbf{v} = \mathbf{0}$ $\Rightarrow$ 1 to 1
+\item 3 independent columns in $\mathbb{R}^3$ so the range is all of $\mathbb{R}^3$ $\Rightarrow$ onto
+\end{itemize}
+
+T is 1 to 1 and onto, so T is an isomorphism
+
+\section*{29}
+
+\[
+T(A) = A^t
+\]
+
+
+\textbf{linear:} for $A, B$ and  constant $c$,
+\[
+T(A + B) = (A + B)^t = A^t + B^t = T(A) + T(B)
+\]
+\[
+T(cA) = (cA)^t = cA^t = cT(A)
+\]
+
+\textbf{one-to-one:} suppose $T(A) = \mathbf{0}$, so $A^t = \mathbf{0}$. transposing back, $A = (A^t)^t = \mathbf{0}^t = \mathbf{0}$. so T is one-to-one.
+
+\textbf{onto:} take any $B$ in $M_{n \times n}$. let $A = B^t$, which is also $n \times n$, then
+\[
+T(A) = (B^t)^t = B
+\]
+so every $B$ gets hit, so T is onto
+
+T is linear, 1 to 1, and onto, so T is an isomorphism
+
+\section*{7}
+
+\[
+T\left(\begin{bmatrix} x \\ y \end{bmatrix}\right) = \begin{bmatrix} 2x \\ x + y \end{bmatrix}, \quad
+B = \left\{ \begin{bmatrix} -1 \\ -2 \end{bmatrix}, \begin{bmatrix} 1 \\ 1 \end{bmatrix} \right\}, \quad
+B' = \left\{ \begin{bmatrix} 3 \\ -2 \end{bmatrix}, \begin{bmatrix} 0 \\ -2 \end{bmatrix} \right\}, \quad
+\mathbf{v} = \begin{bmatrix} -1 \\ -3 \end{bmatrix}
+\]
+
+\textbf{matrix of T:} apply T to each vector in $B$:
+\[
+T\left(\begin{bmatrix} -1 \\ -2 \end{bmatrix}\right) = \begin{bmatrix} -2 \\ -1 - 2 \end{bmatrix} = \begin{bmatrix} -2 \\ -3 \end{bmatrix}, \qquad
+T\left(\begin{bmatrix} 1 \\ 1 \end{bmatrix}\right) = \begin{bmatrix} 2 \\ 1 + 1 \end{bmatrix} = \begin{bmatrix} 2 \\ 2 \end{bmatrix}
+\]
+
+write both in terms of $B'$ (row reduce $B'$ next to both outputs at once):
+\[
+\left[\begin{array}{cc|cc} 3 & 0 & -2 & 2 \\ -2 & -2 & -3 & 2 \end{array}\right]
+\xrightarrow{\frac{1}{3}R_1}
+\left[\begin{array}{cc|cc} 1 & 0 & -\frac{2}{3} & \frac{2}{3} \\ -2 & -2 & -3 & 2 \end{array}\right]
+\xrightarrow{R_2 + 2R_1}
+\left[\begin{array}{cc|cc} 1 & 0 & -\frac{2}{3} & \frac{2}{3} \\ 0 & -2 & -\frac{13}{3} & \frac{10}{3} \end{array}\right]
+\]
+\[
+\xrightarrow{-\frac{1}{2}R_2}
+\left[\begin{array}{cc|cc} 1 & 0 & -\frac{2}{3} & \frac{2}{3} \\ 0 & 1 & \frac{13}{6} & -\frac{5}{3} \end{array}\right]
+\]
+
+the right side is the matrix:
+\[
+[T]_B^{B'} = \begin{bmatrix} -\frac{2}{3} & \frac{2}{3} \\ \frac{13}{6} & -\frac{5}{3} \end{bmatrix}
+\]
+
+\textbf{T(v) directly:}
+\[
+T\left(\begin{bmatrix} -1 \\ -3 \end{bmatrix}\right) = \begin{bmatrix} -2 \\ -1 - 3 \end{bmatrix} = \begin{bmatrix} -2 \\ -4 \end{bmatrix}
+\]
+
+\textbf{T(v) with the matrix:} write $\mathbf{v}$ in terms of $B$:
+\[
+\left[\begin{array}{cc|c} -1 & 1 & -1 \\ -2 & 1 & -3 \end{array}\right]
+\xrightarrow{-R_1}
+\left[\begin{array}{cc|c} 1 & -1 & 1 \\ -2 & 1 & -3 \end{array}\right]
+\xrightarrow{R_2 + 2R_1}
+\left[\begin{array}{cc|c} 1 & -1 & 1 \\ 0 & -1 & -1 \end{array}\right]
+\xrightarrow[R_1 + R_2]{-R_2}
+\left[\begin{array}{cc|c} 1 & 0 & 2 \\ 0 & 1 & 1 \end{array}\right]
+\]
+so $[\mathbf{v}]_B = \begin{bmatrix} 2 \\ 1 \end{bmatrix}$ multiply:
+\[
+[T]_B^{B'}[\mathbf{v}]_B
+= \begin{bmatrix} -\frac{2}{3} & \frac{2}{3} \\ \frac{13}{6} & -\frac{5}{3} \end{bmatrix} \begin{bmatrix} 2 \\ 1 \end{bmatrix}
+= \begin{bmatrix} -\frac{4}{3} + \frac{2}{3} \\ \frac{13}{3} - \frac{5}{3} \end{bmatrix}
+= \begin{bmatrix} -\frac{2}{3} \\ \frac{8}{3} \end{bmatrix}
+\]
+these are coordinates in $B'$, so then convert back:
+\[
+-\frac{2}{3}\begin{bmatrix} 3 \\ -2 \end{bmatrix} + \frac{8}{3}\begin{bmatrix} 0 \\ -2 \end{bmatrix}
+= \begin{bmatrix} -2 \\ \frac{4}{3} - \frac{16}{3} \end{bmatrix}
+= \begin{bmatrix} -2 \\ -4 \end{bmatrix}
+\]
+matches
+
+\section*{18}
+
+\[
+T\left(\begin{bmatrix} x \ y \end{bmatrix}\right) = \begin{bmatrix} \cos\theta & -\sin\theta \ \sin\theta & \cos\theta \end{bmatrix} \begin{bmatrix} x \ y \end{bmatrix}
+\]
+
+write the vector with its length $r$ and angle $\varphi$ from the positive x-axis:
+\[
+\begin{bmatrix} x \ y \end{bmatrix} = \begin{bmatrix} r\cos\varphi \ r\sin\varphi \end{bmatrix}
+\]
+
+multiply out
+\[
+T\left(\begin{bmatrix} x \ y \end{bmatrix}\right)
+= \begin{bmatrix} r\cos\theta\cos\varphi - r\sin\theta\sin\varphi \ r\sin\theta\cos\varphi + r\cos\theta\sin\varphi \end{bmatrix}
+= \begin{bmatrix} r\cos(\varphi + \theta) \ r\sin(\varphi + \theta) \end{bmatrix}
+\]
+
+same length $r$, angle went from $\varphi$ to $\varphi + \theta$. so T rotates every vector counterclockwise by $\theta$ around the origin
+
+\end{document}
