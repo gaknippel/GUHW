@@ -1,0 +1,264 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{titling}
+\setlength{\droptitle}{-3em}
+
+\title{HW-8}
+\author{
+Greyson Knippel \\[4pt]
+CPSC 321, Fall 2026\\[4pt]
+}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+%============================================================
+% PART 1: factbook (hw8_factbook.sql)
+% TODO: q1-q5 outputs below were worked out by hand.
+%       replace each one with the real psql output before submitting.
+%============================================================
+
+%============================================================
+\section*{Question 1}
+
+thresholds: province area $\geq 100000$, country inflation $\leq 4.0$.
+
+the 12 US and CA cities qualify. munich (bavaria, DE) is cut by the area
+condition, since bavaria's area is 70550 $< 100000$. hermosillo (sonora, MX) is cut
+by the inflation condition, since mexico's inflation is 4.7 $> 4.0$.
+
+\subsection*{output}
+{\small
+\begin{verbatim}
+ avg_population | total_population
+----------------+------------------
+      573925.58 |          6887107
+(1 row)
+\end{verbatim}
+}
+
+%============================================================
+\section*{Question 2}
+
+\texttt{province} already stores \texttt{country\_code}, so no join is needed.
+iceland has no provinces, so it is not listed.
+
+\subsection*{output}
+{\small
+\begin{verbatim}
+ country_code | total_area
+--------------+------------
+ US           |     439460
+ CA           |    2021130
+ MX           |     257954
+ DE           |      89000
+ BE           |       2422
+ NL           |       2210
+ PE           |      71987
+(7 rows)
+\end{verbatim}
+}
+
+%============================================================
+\section*{Question 3}
+
+the \texttt{gdp} column already stores gdp per capita. a left join keeps
+iceland, which has no cities, so its total population is NULL (blank).
+
+\subsection*{output}
+{\footnotesize
+\begin{verbatim}
+ country_code |       country_name       | gdp_per_capita | inflation | total_population
+--------------+--------------------------+----------------+-----------+------------------
+ US           | United States of America |          46900 |       3.8 |          2161611
+ CA           | Canada                   |          43100 |       2.4 |          4725496
+ MX           | Mexico                   |          15300 |       4.7 |          5186776
+ DE           | Germany                  |          52100 |       2.2 |          3239921
+ IS           | Iceland                  |          52100 |       3.1 |
+ BE           | Belgium                  |          48700 |       2.9 |           210000
+ NL           | Netherlands              |          57000 |       3.3 |           320000
+ PE           | Peru                     |           7100 |       2.0 |           488450
+(8 rows)
+\end{verbatim}
+}
+
+%============================================================
+\section*{Question 4}
+
+\texttt{COUNT(ci.city\_name)} is used instead of \texttt{COUNT(*)} so iceland's
+NULL row from the left join counts as 0 cities. ties are broken by country code.
+
+\subsection*{output}
+{\small
+\begin{verbatim}
+ country_code |       country_name       | num_cities
+--------------+--------------------------+------------
+ CA           | Canada                   |          6
+ DE           | Germany                  |          6
+ MX           | Mexico                   |          6
+ US           | United States of America |          6
+ BE           | Belgium                  |          3
+ NL           | Netherlands              |          3
+ PE           | Peru                     |          2
+ IS           | Iceland                  |          0
+(8 rows)
+\end{verbatim}
+}
+
+%============================================================
+\section*{Question 5}
+
+thresholds: total city population $< 1000000$, gdp per capita $> 40000$.
+
+BE and NL qualify, and both have 3 cities with different gdp per capita, so NL
+(57000) comes before BE (48700). peru is cut by the gdp condition
+(7100 $\leq 40000$). US, CA, and DE pass the gdp condition but are cut by
+the total population condition (each is over 1000000).
+
+\subsection*{output}
+{\small
+\begin{verbatim}
+ country_code | gdp_per_capita | total_population | num_cities
+--------------+----------------+------------------+------------
+ NL           |          57000 |           320000 |          3
+ BE           |          48700 |           210000 |          3
+(2 rows)
+\end{verbatim}
+}
+
+%============================================================
+% PART 2: movies (hw8_movies.sql)
+%============================================================
+
+%============================================================
+\section*{Question 6}
+
+\subsection*{output}
+{\small
+\begin{verbatim}
+ num_films | min_length | max_length | avg_length | special_features
+-----------+------------+------------+------------+------------------
+      1000 |         46 |        185 |     115.27 |               15
+(1 row)
+\end{verbatim}
+}
+
+%============================================================
+\section*{Question 7}
+
+sorted by the unrounded average length.
+
+\subsection*{output}
+{\small
+\begin{verbatim}
+ rating | num_films | avg_length
+--------+-----------+------------
+ PG-13  |       223 |     120.44
+ R      |       195 |     118.66
+ NC-17  |       210 |     113.23
+ PG     |       194 |     112.01
+ G      |       178 |     111.05
+(5 rows)
+\end{verbatim}
+}
+
+%============================================================
+\section*{Question 8}
+
+\subsection*{output}
+{\footnotesize
+\begin{verbatim}
+    name     | num_films | min_rate | max_rate | avg_rate | min_cost | max_cost | avg_cost
+-------------+-----------+----------+----------+----------+----------+----------+----------
+ Action      |        64 |     0.99 |     4.99 |     2.65 |     9.99 |    29.99 |    20.91
+ Animation   |        66 |     0.99 |     4.99 |     2.81 |     9.99 |    29.99 |    20.13
+ Children    |        60 |     0.99 |     4.99 |     2.89 |     9.99 |    29.99 |    20.06
+ Classics    |        57 |     0.99 |     4.99 |     2.74 |    10.99 |    29.99 |    21.01
+ Comedy      |        58 |     0.99 |     4.99 |     3.16 |     9.99 |    28.99 |    19.02
+ Documentary |        68 |     0.99 |     4.99 |     2.67 |     9.99 |    29.99 |    19.62
+ Drama       |        62 |     0.99 |     4.99 |     3.02 |     9.99 |    29.99 |    21.09
+ Family      |        69 |     0.99 |     4.99 |     2.76 |     9.99 |    29.99 |    19.73
+ Foreign     |        73 |     0.99 |     4.99 |     3.10 |     9.99 |    29.99 |    18.65
+ Games       |        61 |     0.99 |     4.99 |     3.25 |     9.99 |    29.99 |    20.29
+ Horror      |        56 |     0.99 |     4.99 |     3.03 |    10.99 |    29.99 |    19.87
+ Music       |        51 |     0.99 |     4.99 |     2.95 |    10.99 |    29.99 |    19.44
+ New         |        63 |     0.99 |     4.99 |     3.12 |     9.99 |    29.99 |    19.42
+ Sci-Fi      |        61 |     0.99 |     4.99 |     3.22 |     9.99 |    29.99 |    21.15
+ Sports      |        74 |     0.99 |     4.99 |     3.13 |     9.99 |    29.99 |    20.40
+ Travel      |        57 |     0.99 |     4.99 |     3.24 |     9.99 |    29.99 |    19.03
+(16 rows)
+\end{verbatim}
+}
+
+%============================================================
+\section*{Question 9}
+
+\subsection*{output}
+{\small
+\begin{verbatim}
+ store_id | rating | num_rentals
+----------+--------+-------------
+        1 | R      |         126
+        1 | PG     |          87
+        1 | G      |          81
+        1 | PG-13  |          79
+        1 | NC-17  |          74
+        2 | PG-13  |         141
+        2 | G      |         108
+        2 | R      |          91
+        2 | NC-17  |          83
+        2 | PG     |          69
+(10 rows)
+\end{verbatim}
+}
+
+%============================================================
+\section*{Question 10}
+
+films tied on rental count may appear in either order.
+
+\subsection*{output}
+{\small
+\begin{verbatim}
+       title       | num_rentals
+-------------------+-------------
+ LOLA AGENT        |          24
+ PATTON INTERVIEW  |          23
+ CARRIE BUNCH      |          23
+ LADY STAGE        |          17
+ EGYPT TENENBAUMS  |          17
+ GASLIGHT CRUSADE  |          16
+ MOTIONS DETAILS   |          16
+ DRUMS DYNAMITE    |          13
+ BEHAVIOR RUNAWAY  |          13
+ TEMPLE ATTRACTION |          12
+(10 rows)
+\end{verbatim}
+}
+
+%============================================================
+\section*{Question 11}
+
+\subsection*{output}
+{\small
+\begin{verbatim}
+ first_name |  last_name  | num_sports_films
+------------+-------------+------------------
+ BEN        | WILLIS      |                9
+ ROCK       | DUKAKIS     |                6
+ NICK       | STALLONE    |                6
+ MORGAN     | WILLIAMS    |                6
+ ANGELA     | WITHERSPOON |                6
+ SCARLETT   | DAMON       |                5
+ MORGAN     | MCDORMAND   |                5
+ BETTE      | NICHOLSON   |                5
+ WALTER     | TORN        |                5
+ WILL       | WILSON      |                5
+(10 rows)
+\end{verbatim}
+}
+
+\end{document}
