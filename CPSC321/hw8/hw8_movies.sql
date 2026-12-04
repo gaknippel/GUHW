@@ -1,6 +1,6 @@
 /*============================================================
  * NAME: GREYSON KNIPPEL
- * ASSIGN: HW-8
+ * ASSIGN: HW8
  * COURSE: CPSC 321, Fall 2026
  * DESC: queries 6-11 on the cpsc321_db movie rental database
  *       (aggregates, GROUP BY, HAVING)

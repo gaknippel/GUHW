@@ -28,7 +28,7 @@ thresholds: province area $\geq 100000$, country inflation $\leq 4.0$.
 
 the 12 US and CA cities qualify. munich (bavaria, DE) is cut by the area
 condition, since bavaria's area is 70550 $< 100000$. hermosillo (sonora, MX) is cut
-by the inflation condition, since mexico's inflation is 4.7 $> 4.0$.
+by the inflation condition, since mexico's inflation is 4.7 $> 4.0$
 
 \subsection*{output}
 {\small
@@ -66,7 +66,7 @@ iceland has no provinces, so it is not listed.
 \section*{Question 3}
 
 the \texttt{gdp} column already stores gdp per capita. a left join keeps
-iceland, which has no cities, so its total population is NULL (blank).
+iceland, which has no cities, so its total population is NULL
 
 \subsection*{output}
 {\footnotesize
@@ -88,8 +88,8 @@ iceland, which has no cities, so its total population is NULL (blank).
 %============================================================
 \section*{Question 4}
 
-\texttt{COUNT(ci.city\_name)} is used instead of \texttt{COUNT(*)} so iceland's
-NULL row from the left join counts as 0 cities. ties are broken by country code.
+\texttt{COUNT(ci.city\_name)} is used instead of \texttt{COUNT(*)} so icelands
+NULL row from the left join counts as 0 cities. ties are broken by country code
 
 \subsection*{output}
 {\small
@@ -111,12 +111,12 @@ NULL row from the left join counts as 0 cities. ties are broken by country code.
 %============================================================
 \section*{Question 5}
 
-thresholds: total city population $< 1000000$, gdp per capita $> 40000$.
+thresholds: total city population $< 1000000$, gdp per capita $> 40000$
 
 BE and NL qualify, and both have 3 cities with different gdp per capita, so NL
 (57000) comes before BE (48700). peru is cut by the gdp condition
 (7100 $\leq 40000$). US, CA, and DE pass the gdp condition but are cut by
-the total population condition (each is over 1000000).
+the total population condition
 
 \subsection*{output}
 {\small
@@ -218,7 +218,7 @@ sorted by the unrounded average length.
 %============================================================
 \section*{Question 10}
 
-films tied on rental count may appear in either order.
+films tied on rental count may appear in either order
 
 \subsection*{output}
 {\small

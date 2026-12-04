@@ -1,6 +1,6 @@
 /*============================================================
  * NAME: GREYSON KNIPPEL
- * ASSIGN: HW-8
+ * ASSIGN: HW8
  * COURSE: CPSC 321, Fall 2026
  * DESC: factbook tables from hw5, recreated and populated,
  *       then queries 1-5 (aggregates)
