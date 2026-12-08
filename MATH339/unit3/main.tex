@@ -1,0 +1,671 @@
+\documentclass{article}
+\usepackage{amsmath, amssymb}
+\usepackage[margin=1in]{geometry}
+\usepackage{url}
+
+\title{Unit 3 Ext. Problems (Chapter 4)}
+\author{
+Greyson Knippel \\[4pt]
+MATH 339 --- Gonzaga University \\[4pt]
+compiled with \LaTeX{}
+}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+%==========================================================
+\section*{Problem 1: Simplifying Integration}
+
+\subsection*{write-up}
+
+In this problem we treat taking a derivative as a \textbf{linear transformation}.
+It is linear because $(f + g)' = f' + g'$ and $(cf)' = cf'$.
+Every function in $V = \operatorname{span}(B)$ looks like $(a + bx + cx^2 + dx^3)e^x$, and taking the derivative
+of one of these gives back another one (part B shows this), so $D$ goes from $V$ back to $V$.
+
+Since $D$ is linear, we can write it as a $4 \times 4$ matrix. Integrating is just undoing $D$,
+so we can find an antiderivative by multiplying by $[D]_B^{-1}$ instead of doing integration by parts.
+I loosely learned this from:
+
+\begin{itemize}
+  \item ``Abstract vector spaces | Chapter 16, Essence of linear algebra'' (3Blue1Brown, youtube) \\
+        \url{https://www.youtube.com/watch?v=TgKwz5Ikpc8}
+  \item and some ai tools.
+\end{itemize}
+
+\subsection*{A. Is $D$ an isomorphism?}
+
+An isomorphism is a linear transformation that is one-to-one and onto.
+Since $D$ goes from $V$ to $V$ (same dimension), we only need to show it is one-to-one,
+which means the only function with $D(f) = 0$ is $f = 0$.
+
+If $D(f) = 0$, then $f$ has to be a constant. But every function in $V$ has an $e^x$ in it,
+so the only constant in $V$ is $0$. That means
+\[
+\ker D = \{\mathbf{0}\},
+\]
+so $D$ is one-to-one, and since the dimensions match, it is also onto.
+
+\[
+\boxed{D \text{ is an isomorphism}}
+\]
+
+We can also double check this with the matrix from part B: $\det [D]_B = 1 \neq 0$, so $[D]_B$ is invertible.
+
+\subsection*{B. Matrix representation}
+
+To build $[D]_B$, we take the derivative of each basis vector and write the answer using the basis vectors.
+The coefficients become the columns of the matrix.
+\begin{align*}
+D(e^x)      &= e^x                 &&= 1\,e^x + 0\,xe^x + 0\,x^2e^x + 0\,x^3e^x \\
+D(xe^x)     &= e^x + xe^x          &&= 1\,e^x + 1\,xe^x + 0\,x^2e^x + 0\,x^3e^x \\
+D(x^2e^x)   &= 2xe^x + x^2e^x      &&= 0\,e^x + 2\,xe^x + 1\,x^2e^x + 0\,x^3e^x \\
+D(x^3e^x)   &= 3x^2e^x + x^3e^x    &&= 0\,e^x + 0\,xe^x + 3\,x^2e^x + 1\,x^3e^x
+\end{align*}
+Every answer is still made of the basis vectors, so $D$ really does send $V$ to $V$.
+Putting the coefficients in as columns gives
+\[
+\boxed{
+[D]_B =
+\begin{bmatrix}
+1 & 1 & 0 & 0 \\
+0 & 1 & 2 & 0 \\
+0 & 0 & 1 & 3 \\
+0 & 0 & 0 & 1
+\end{bmatrix}
+}
+\]
+
+This matrix is upper triangular, so its determinant is the product of the diagonal: $1 \cdot 1 \cdot 1 \cdot 1 = 1$.
+Since that isn't zero, $[D]_B$ is invertible, which agrees with part A.
+
+\subsection*{C. $\int x^3 e^x \, dx$ without calculus}
+
+We want a function $F$ whose derivative is $x^3e^x$, so $D(F) = x^3e^x$.
+Since $x^3e^x$ is the fourth basis vector, its coordinates are $(0, 0, 0, 1)$, and the equation becomes
+\[
+[D]_B \, [F]_B =
+\begin{bmatrix} 0 \\ 0 \\ 0 \\ 1 \end{bmatrix}
+\quad\Rightarrow\quad
+[F]_B = [D]_B^{-1}
+\begin{bmatrix} 0 \\ 0 \\ 0 \\ 1 \end{bmatrix}.
+\]
+We can multiply by $[D]_B^{-1}$ because we showed $[D]_B$ is invertible.
+
+To find $[D]_B^{-1}$, we row reduce $\big[\, [D]_B \mid I \,\big]$ using
+$R_3 \to R_3 - 3R_4$, then $R_2 \to R_2 - 2R_3$, then $R_1 \to R_1 - R_2$:
+\[
+\left[\begin{array}{cccc|cccc}
+1 & 1 & 0 & 0 & 1 & 0 & 0 & 0 \\
+0 & 1 & 2 & 0 & 0 & 1 & 0 & 0 \\
+0 & 0 & 1 & 3 & 0 & 0 & 1 & 0 \\
+0 & 0 & 0 & 1 & 0 & 0 & 0 & 1
+\end{array}\right]
+\;\sim\;
+\left[\begin{array}{cccc|cccc}
+1 & 0 & 0 & 0 & 1 & -1 & 2 & -6 \\
+0 & 1 & 0 & 0 & 0 & 1 & -2 & 6 \\
+0 & 0 & 1 & 0 & 0 & 0 & 1 & -3 \\
+0 & 0 & 0 & 1 & 0 & 0 & 0 & 1
+\end{array}\right]
+\]
+so
+\[
+[D]_B^{-1} =
+\begin{bmatrix}
+1 & -1 & 2 & -6 \\
+0 & 1 & -2 & 6 \\
+0 & 0 & 1 & -3 \\
+0 & 0 & 0 & 1
+\end{bmatrix}.
+\]
+Multiplying by $(0,0,0,1)$ just picks out the last column:
+\[
+[F]_B =
+\begin{bmatrix} -6 \\ 6 \\ -3 \\ 1 \end{bmatrix}.
+\]
+
+These are coordinates, so to get the actual function we multiply each one by its basis vector and add them up:
+\[
+F(x) = -6e^x + 6xe^x - 3x^2e^x + x^3e^x.
+\]
+
+The matrix only gives us one antiderivative. Constants aren't in $V$ (that's why $\ker D$ was just $\{\mathbf{0}\}$),
+so the matrix can't ``see'' the $+C$, and we add it back at the end:
+\[
+\boxed{\int x^3e^x\,dx = e^x\left(x^3 - 3x^2 + 6x - 6\right) + C}
+\]
+
+To check, we multiply $[D]_B$ by our answer and make sure we get $x^3e^x$ back:
+\[
+[D]_B [F]_B =
+\begin{bmatrix}
+1 & 1 & 0 & 0 \\
+0 & 1 & 2 & 0 \\
+0 & 0 & 1 & 3 \\
+0 & 0 & 0 & 1
+\end{bmatrix}
+\begin{bmatrix} -6 \\ 6 \\ -3 \\ 1 \end{bmatrix}
+=
+\begin{bmatrix} -6 + 6 \\ 6 - 6 \\ -3 + 3 \\ 1 \end{bmatrix}
+=
+\begin{bmatrix} 0 \\ 0 \\ 0 \\ 1 \end{bmatrix}. \checkmark
+\]
+
+%==========================================================
+\section*{Problem 2: Three-Phase Power Systems}
+
+\subsection*{write-up}
+
+The \textbf{state vector} $\mathbf{x} = (i_a, i_b, i_c)$ lists the current in each wire, and each time step
+multiplies it by $A$. So after $n$ steps, $\mathbf{x}_n = A^n\mathbf{x}_0$, which means we need powers of $T$.
+
+The main tool is \textbf{similar matrices} (the theorem from \S4.5). If $P$ changes coordinates from basis $B$ to basis $B'$, then
+\[
+[T]_{B'} = P\,[T]_{B}\,P^{-1}.
+\]
+Reading it right to left: $P^{-1}$ switches to the old coordinates, $[T]_B$ does the step, and $P$ switches back.
+It's the same transformation, just written in different coordinates. The same thing works for $T^n$, so
+$[T^n]_{B'} = P\,[T^n]_{B}\,P^{-1}$.
+
+The \textbf{Clarke transform} is a standard change of coordinates for three phase power.
+It turns the three currents into two numbers that compare the phases to each other and one number for the average current.
+I loosely learned this from:
+
+\begin{itemize}
+  \item ``Change of basis | Chapter 13, Essence of linear algebra'' (3Blue1Brown, youtube) \\
+        \url{https://www.youtube.com/watch?v=P2LTAUO1TdA}
+  \item and some ai tools, mostly for the Clarke transform part.
+\end{itemize}
+
+I did the matrix powers and products with Python (sympy) so the fractions stay exact. For example, part A:
+\begin{verbatim}
+from sympy import Matrix
+A = Matrix([[2, -1, 0], [-1, 2, -1], [0, -1, 2]])
+print(A**5)
+\end{verbatim}
+
+\subsection*{A. $[T^5]_{B_x}$}
+
+$B_x$ is the standard basis (each coordinate is just one wire's current), so the matrix of $T$ is $A$ itself: $[T]_{B_x} = A$.
+Using $[T^n]_B = ([T]_B)^n$,
+\[
+[T^5]_{B_x} = \big([T]_{B_x}\big)^5 = A^5.
+\]
+Computing $A^5$ with sympy gives
+\[
+\boxed{
+[T^5]_{B_x} = A^5 =
+\begin{bmatrix}
+132 & -164 & 100 \\
+-164 & 232 & -164 \\
+100 & -164 & 132
+\end{bmatrix}
+}
+\]
+This matrix takes the starting currents $\mathbf{x}_0$ and gives the currents five steps later.
+
+\subsection*{B. Change of basis matrix}
+
+$P = [I]_{B_x}^{B_y}$ turns $\mathbf{x}$-coordinates into $\mathbf{y}$-coordinates, so we need $\mathbf{y} = P\mathbf{x}$.
+Each $y_k$ is a combination of $i_a$, $i_b$, $i_c$, so the coefficients of $y_k$ become row $k$ of $P$:
+\[
+\begin{bmatrix} y_1 \\ y_2 \\ y_3 \end{bmatrix}
+=
+\begin{bmatrix}
+i_a + i_b + i_c \\
+i_a - i_b \\
+i_b - i_c
+\end{bmatrix}
+=
+\begin{bmatrix}
+1 & 1 & 1 \\
+1 & -1 & 0 \\
+0 & 1 & -1
+\end{bmatrix}
+\begin{bmatrix} i_a \\ i_b \\ i_c \end{bmatrix}
+\]
+therefore
+\[
+\boxed{
+P = [I]_{B_x}^{B_y} =
+\begin{bmatrix}
+1 & 1 & 1 \\
+1 & -1 & 0 \\
+0 & 1 & -1
+\end{bmatrix}
+}
+\]
+
+$P$ has to be invertible so we can convert back. Expanding along the first row,
+\[
+\det P = 1\big((-1)(-1) - (0)(1)\big) - 1\big((1)(-1) - (0)(0)\big) + 1\big((1)(1) - (-1)(0)\big) = 1 + 1 + 1 = 3 \neq 0,
+\]
+so $P$ is invertible, and its inverse (which turns $\mathbf{y}$ back into $\mathbf{x}$) is
+\[
+P^{-1} = [I]_{B_y}^{B_x} = \frac{1}{3}
+\begin{bmatrix}
+1 & 2 & 1 \\
+1 & -1 & 1 \\
+1 & -1 & -2
+\end{bmatrix}.
+\]
+Multiplying out $PP^{-1}$ gives $I$, so this is correct.
+
+\subsection*{C. $\mathbf{y}_0$, $[T^5]_{B_y}$, and $\mathbf{y}_5$}
+
+First we convert the starting state into $\mathbf{y}$-coordinates by multiplying by $P$:
+\[
+\mathbf{y}_0 = P\mathbf{x}_0 =
+\begin{bmatrix}
+1 & 1 & 1 \\
+1 & -1 & 0 \\
+0 & 1 & -1
+\end{bmatrix}
+\begin{bmatrix} 5 \\ 6 \\ 4 \end{bmatrix}
+=
+\begin{bmatrix} 5 + 6 + 4 \\ 5 - 6 \\ 6 - 4 \end{bmatrix}
+=
+\boxed{\begin{bmatrix} 15 \\ -1 \\ 2 \end{bmatrix}}
+\]
+So the total current is $15$, wire $a$ has $1$ less than wire $b$, and wire $b$ has $2$ more than wire $c$.
+
+Next we use the similar matrices theorem with $[T^5]_{B_x} = A^5$ from part A:
+\[
+[T^5]_{B_y} = P\,[T^5]_{B_x}\,P^{-1} = P A^5 P^{-1}.
+\]
+Computing this with sympy gives
+\[
+\boxed{
+[T^5]_{B_y} = \frac{1}{3}
+\begin{bmatrix}
+40 & 164 & -164 \\
+164 & 724 & -628 \\
+-164 & -628 & 724
+\end{bmatrix}
+}
+\]
+
+This matrix does five steps in $\mathbf{y}$-coordinates, so we can apply it straight to $\mathbf{y}_0$:
+\[
+\mathbf{y}_5 = [T^5]_{B_y}\,\mathbf{y}_0
+= \frac{1}{3}
+\begin{bmatrix}
+40(15) + 164(-1) - 164(2) \\
+164(15) + 724(-1) - 628(2) \\
+-164(15) - 628(-1) + 724(2)
+\end{bmatrix}
+= \frac{1}{3}
+\begin{bmatrix}
+600 - 164 - 328 \\
+2460 - 724 - 1256 \\
+-2460 + 628 + 1448
+\end{bmatrix}
+= \frac{1}{3}
+\begin{bmatrix}
+108 \\ 480 \\ -384
+\end{bmatrix}
+\]
+
+\[
+\boxed{\mathbf{y}_5 = \begin{bmatrix} 36 \\ 160 \\ -128 \end{bmatrix}}
+\]
+
+To check, we can do it the long way in the original coordinates. sympy gives $\mathbf{x}_5 = A^5\mathbf{x}_0 = (76, -84, 44)$,
+and converting that to $\mathbf{y}$-coordinates gives
+\[
+P\mathbf{x}_5 = (76 - 84 + 44,\ 76 + 84,\ -84 - 44) = (36,\ 160,\ -128),
+\]
+which matches. \checkmark
+
+\subsection*{D. Clarke transform}
+
+$\hat{P}$ works just like $P$ did in part B: it turns phase currents into Clarke coordinates, so $\hat{P} = [I]_{B_x}^{B_c}$ and $\mathbf{v} = \hat{P}\mathbf{x}$.
+Again it has to be invertible. Expanding along the first column,
+\[
+\det \hat{P}
+= 1\left(\tfrac{\sqrt{3}}{2}\cdot\tfrac{1}{2} - \left(-\tfrac{\sqrt{3}}{2}\right)\tfrac{1}{2}\right)
++ \tfrac{1}{2}\left(\left(-\tfrac{1}{2}\right)\left(-\tfrac{\sqrt{3}}{2}\right) - \left(-\tfrac{1}{2}\right)\tfrac{\sqrt{3}}{2}\right)
+= \tfrac{\sqrt{3}}{2} + \tfrac{\sqrt{3}}{4}
+= \tfrac{3\sqrt{3}}{4} \neq 0,
+\]
+so $\hat{P}$ is invertible.
+
+\textbf{i.}
+We multiply the starting state by $\hat{P}$:
+\[
+\mathbf{v}_0 = \hat{P}\mathbf{x}_0 =
+\begin{bmatrix}
+1 & -\tfrac{1}{2} & -\tfrac{1}{2} \\[2pt]
+0 & \tfrac{\sqrt{3}}{2} & -\tfrac{\sqrt{3}}{2} \\[2pt]
+\tfrac{1}{2} & \tfrac{1}{2} & \tfrac{1}{2}
+\end{bmatrix}
+\begin{bmatrix} 1 \\[2pt] -\tfrac{1}{2} \\[2pt] -\tfrac{1}{2} \end{bmatrix}
+=
+\begin{bmatrix}
+1 + \tfrac{1}{4} + \tfrac{1}{4} \\[2pt]
+-\tfrac{\sqrt{3}}{4} + \tfrac{\sqrt{3}}{4} \\[2pt]
+\tfrac{1}{2} - \tfrac{1}{4} - \tfrac{1}{4}
+\end{bmatrix}
+=
+\boxed{\begin{bmatrix} \tfrac{3}{2} \\[2pt] 0 \\[2pt] 0 \end{bmatrix}}
+\]
+
+This makes sense. The currents add up to $1 - \tfrac12 - \tfrac12 = 0$, so the average (third) coordinate is $0$.
+Wires $b$ and $c$ have the same current, so the second coordinate (which compares $i_b$ and $i_c$) is also $0$.
+
+\textbf{ii.}
+Same idea as part C, but with $\hat{P}$ instead of $P$, and using $A^5$ from part A:
+\[
+[T^5]_{B_c} = \hat{P}\,[T^5]_{B_x}\,\hat{P}^{-1} = \hat{P}A^5\hat{P}^{-1},
+\qquad\text{where}\qquad
+\hat{P}^{-1} =
+\begin{bmatrix}
+\tfrac{2}{3} & 0 & \tfrac{2}{3} \\[2pt]
+-\tfrac{1}{3} & \tfrac{\sqrt{3}}{3} & \tfrac{2}{3} \\[2pt]
+-\tfrac{1}{3} & -\tfrac{\sqrt{3}}{3} & \tfrac{2}{3}
+\end{bmatrix}.
+\]
+(sympy confirms $\hat{P}\hat{P}^{-1} = I$.) Computing the product with sympy gives
+\[
+\boxed{
+[T^5]_{B_c} =
+\begin{bmatrix}
+\tfrac{410}{3} & -\tfrac{314\sqrt{3}}{3} & \tfrac{164}{3} \\[4pt]
+-\tfrac{314\sqrt{3}}{3} & 346 & -\tfrac{164\sqrt{3}}{3} \\[4pt]
+\tfrac{82}{3} & -\tfrac{82\sqrt{3}}{3} & \tfrac{40}{3}
+\end{bmatrix}
+}
+\]
+
+Now we apply this to $\mathbf{v}_0$. Since $\mathbf{v}_0$ only has a first entry ($\tfrac{3}{2}$),
+the answer is just $\tfrac{3}{2}$ times the first column:
+\[
+\mathbf{v}_5 = [T^5]_{B_c}\,\mathbf{v}_0
+= \frac{3}{2}
+\begin{bmatrix}
+\tfrac{410}{3} \\[2pt] -\tfrac{314\sqrt{3}}{3} \\[2pt] \tfrac{82}{3}
+\end{bmatrix}
+\]
+
+\[
+\boxed{\mathbf{v}_5 = \begin{bmatrix} 205 \\ -157\sqrt{3} \\ 41 \end{bmatrix}
+\approx \begin{bmatrix} 205 \\ -271.93 \\ 41 \end{bmatrix}}
+\]
+
+To check, sympy gives $\mathbf{x}_5 = A^5\mathbf{x}_0 = (164, -198, 116)$, and converting to Clarke coordinates gives
+\[
+\hat{P}\mathbf{x}_5 = \left(164 + 99 - 58,\ \tfrac{\sqrt{3}}{2}(-198 - 116),\ \tfrac{1}{2}(164 - 198 + 116)\right)
+= \left(205,\ -157\sqrt{3},\ 41\right),
+\]
+which matches. \checkmark
+
+Notice the third (average) coordinate went from $0$ to $41$, so this model doesn't keep the currents balanced.
+
+%==========================================================
+\section*{Problem 3: Error-Detecting Codes}
+
+\subsection*{write-up}
+
+This is called the \textbf{Hamming (7,4) code}. It takes a 4-bit message and adds 3 extra check bits to make a 7-bit codeword.
+If one bit gets flipped during transmission, the check bits let us find which one and flip it back.
+
+Everything is done \textbf{modulo 2}, so the only numbers are $0$ and $1$, and $1 + 1 = 0$.
+This is still a vector space, so null space, rank, bases, etc.\ all work like normal. Two things to remember:
+\begin{itemize}
+  \item Subtracting is the same as adding (since $-1 = 1$), so there are no negative signs.
+  \item Adding $1$ to a bit flips it, so flipping bit $i$ is the same as adding $\mathbf{e}_i$.
+\end{itemize}
+
+A message passes the \textbf{parity-check} when $H\mathbf{x} = \mathbf{0}$, so the valid codewords are exactly the null space of $H$.
+Also, the columns of $H$ are the numbers $1$ to $7$ in binary (read bottom to top), which is what makes part C work.
+I loosely learned this from:
+
+\begin{itemize}
+  \item ``But what are Hamming codes? The origin of error correction'' (3Blue1Brown, youtube) \\
+        \url{https://www.youtube.com/watch?v=X8jsijhllIA}
+  \item and some ai tools.
+\end{itemize}
+
+\subsection*{A. Bases for $N(T)$ and $R(T)$, rank and nullity}
+
+$H$ is already in reduced row echelon form, with pivots in columns $1$, $2$, and $4$:
+\[
+H =
+\begin{bmatrix}
+\mathbf{1} & 0 & 1 & 0 & 1 & 0 & 1 \\
+0 & \mathbf{1} & 1 & 0 & 0 & 1 & 1 \\
+0 & 0 & 0 & \mathbf{1} & 1 & 1 & 1
+\end{bmatrix}
+\]
+
+So the free variables are $x_3$, $x_5$, $x_6$, and $x_7$. Solving $H\mathbf{x} = \mathbf{0}$ for the pivot variables
+(no minus signs, since $-1 = 1$ in mod 2):
+\[
+x_1 = x_3 + x_5 + x_7, \qquad
+x_2 = x_3 + x_6 + x_7, \qquad
+x_4 = x_5 + x_6 + x_7.
+\]
+Plugging these into $\mathbf{x}$ and splitting it up by free variable:
+\[
+\mathbf{x}
+= x_3\!\begin{bmatrix}1\\1\\1\\0\\0\\0\\0\end{bmatrix}
++ x_5\!\begin{bmatrix}1\\0\\0\\1\\1\\0\\0\end{bmatrix}
++ x_6\!\begin{bmatrix}0\\1\\0\\1\\0\\1\\0\end{bmatrix}
++ x_7\!\begin{bmatrix}1\\1\\0\\1\\0\\0\\1\end{bmatrix}
+= x_3\mathbf{c}_1 + x_5\mathbf{c}_2 + x_6\mathbf{c}_3 + x_7\mathbf{c}_4.
+\]
+These four vectors span the null space, and they are independent because each one has a $1$ in a spot
+(position $3$, $5$, $6$, or $7$) where the others all have $0$. So they are a basis:
+\[
+\boxed{N(T) = C = \operatorname{span}\{\mathbf{c}_1, \mathbf{c}_2, \mathbf{c}_3, \mathbf{c}_4\}}
+\]
+
+The range is the column space of $H$, and the pivot columns (columns $1$, $2$, $4$) are a basis for it.
+Those happen to be the standard basis vectors:
+\[
+\boxed{
+R(T) = \operatorname{span}\left\{
+\begin{bmatrix}1\\0\\0\end{bmatrix},
+\begin{bmatrix}0\\1\\0\end{bmatrix},
+\begin{bmatrix}0\\0\\1\end{bmatrix}
+\right\} = \mathbb{Z}_2^3
+}
+\]
+
+Rank is the dimension of the range and nullity is the dimension of the null space, so
+\[
+\boxed{\operatorname{rank} H = 3, \qquad \operatorname{nullity} H = 4}
+\]
+This matches the Rank-Nullity Theorem: $3 + 4 = 7$ columns. \checkmark
+
+\textbf{i.}
+Every codeword is $a_1\mathbf{c}_1 + a_2\mathbf{c}_2 + a_3\mathbf{c}_3 + a_4\mathbf{c}_4$, and each $a_i$ can only be $0$ or $1$.
+That's 2 choices for each of the $\dim C = 4$ coefficients, so
+\[
+\boxed{|C| = 2^{\dim C} = 2^4 = 16}
+\]
+
+These 16 vectors are the \textbf{valid codewords}, the only 7-bit strings that ever get sent.
+There's one for each of the $2^4 = 16$ possible 4-bit messages. Out of all $2^7 = 128$ possible 7-bit strings,
+only these 16 are allowed, so if we receive anything else, we know it got corrupted.
+
+\subsection*{B. Encoding}
+
+\textbf{i.}
+We send each standard basis vector $\mathbf{e}_j$ to $\mathbf{c}_j$. Since $E$ is linear, a message $\mathbf{m}$ goes to
+\[
+E(\mathbf{m}) = m_1\mathbf{c}_1 + m_2\mathbf{c}_2 + m_3\mathbf{c}_3 + m_4\mathbf{c}_4,
+\]
+which is the same as multiplying by the matrix $G$ that has the $\mathbf{c}_j$ as its columns:
+\[
+\boxed{
+E(\mathbf{m}) = G\mathbf{m},
+\qquad
+G =
+\begin{bmatrix}
+1 & 1 & 0 & 1 \\
+1 & 0 & 1 & 1 \\
+1 & 0 & 0 & 0 \\
+0 & 1 & 1 & 1 \\
+0 & 1 & 0 & 0 \\
+0 & 0 & 1 & 0 \\
+0 & 0 & 0 & 1
+\end{bmatrix}
+}
+\]
+Rows $3$, $5$, $6$, $7$ of $G$ make the identity matrix, so the message bits show up unchanged in those positions of the codeword.
+Positions $1$, $2$, $4$ are the check bits.
+
+\textbf{ii.}
+We need $E$ to be linear, one-to-one, and onto.
+\begin{itemize}
+  \item \textbf{Linear:} $E$ is multiplication by a matrix, and matrix multiplication is always linear.
+  \item \textbf{One-to-one:} If $E(\mathbf{m}) = \mathbf{0}$, then $m_1\mathbf{c}_1 + \dots + m_4\mathbf{c}_4 = \mathbf{0}$.
+        The $\mathbf{c}_j$ are independent (part A), so every $m_j = 0$. So $\ker E = \{\mathbf{0}\}$.
+  \item \textbf{Onto:} $E$ is one-to-one and $\dim \mathbb{Z}_2^4 = \dim C = 4$, so it's also onto.
+\end{itemize}
+\[
+\boxed{E \text{ is an isomorphism}}
+\]
+
+This is important because we need to get the exact message back. One-to-one means two different messages never
+turn into the same codeword (or we couldn't tell them apart). Onto means every codeword stands for a real message.
+So $E$ has an inverse, and decoding always gives back the original message.
+
+\textbf{iii.}
+The message is $(1, 0, 1, 1)$, so the codeword is $\mathbf{c}_1 + \mathbf{c}_3 + \mathbf{c}_4$.
+Adding entry by entry (remember $1 + 1 = 0$ and $1 + 1 + 1 = 1$):
+\[
+E\!\begin{bmatrix}1\\0\\1\\1\end{bmatrix}
+= \begin{bmatrix}1\\1\\1\\0\\0\\0\\0\end{bmatrix}
++ \begin{bmatrix}0\\1\\0\\1\\0\\1\\0\end{bmatrix}
++ \begin{bmatrix}1\\1\\0\\1\\0\\0\\1\end{bmatrix}
+= \begin{bmatrix}1+0+1\\1+1+1\\1+0+0\\0+1+1\\0+0+0\\0+1+0\\0+0+1\end{bmatrix}
+= \boxed{\begin{bmatrix}0\\1\\1\\0\\0\\1\\1\end{bmatrix}}
+\]
+
+To check that it's in $C$, it has to pass the parity-check:
+\[
+H\begin{bmatrix}0\\1\\1\\0\\0\\1\\1\end{bmatrix}
+=
+\begin{bmatrix}
+x_1 + x_3 + x_5 + x_7 \\
+x_2 + x_3 + x_6 + x_7 \\
+x_4 + x_5 + x_6 + x_7
+\end{bmatrix}
+=
+\begin{bmatrix}
+0 + 1 + 0 + 1 \\
+1 + 1 + 1 + 1 \\
+0 + 0 + 1 + 1
+\end{bmatrix}
+=
+\begin{bmatrix} 0 \\ 0 \\ 0 \end{bmatrix} \pmod 2. \checkmark
+\]
+It passes, so it's in $C$. Also, positions $3$, $5$, $6$, $7$ read $1, 0, 1, 1$, which is the original message.
+
+\subsection*{C. Decoding a received message}
+
+\textbf{i.}
+The \textbf{syndrome} of $\mathbf{r}$ is $H\mathbf{r}$. If it's $\mathbf{0}$, then $\mathbf{r}$ is a valid codeword. If not, something got corrupted.
+\[
+H\mathbf{r} =
+\begin{bmatrix}
+1 & 0 & 1 & 0 & 1 & 0 & 1 \\
+0 & 1 & 1 & 0 & 0 & 1 & 1 \\
+0 & 0 & 0 & 1 & 1 & 1 & 1
+\end{bmatrix}
+\begin{bmatrix}1\\0\\1\\1\\1\\0\\0\end{bmatrix}
+=
+\begin{bmatrix}
+1 + 1 + 1 + 0 \\
+0 + 1 + 0 + 0 \\
+1 + 1 + 0 + 0
+\end{bmatrix}
+=
+\boxed{\begin{bmatrix} 1 \\ 1 \\ 0 \end{bmatrix}}
+\pmod 2
+\]
+The syndrome isn't $\mathbf{0}$, so \textbf{$\mathbf{r}$ is not a valid codeword}.
+
+\textbf{ii.}
+Multiplying a matrix by $\mathbf{e}_i$ just picks out column $i$, so the syndrome of $\mathbf{e}_i$ is column $i$ of $H$.
+I computed them with NumPy:
+\begin{verbatim}
+import numpy as np
+H = np.array([[1,0,1,0,1,0,1], [0,1,1,0,0,1,1], [0,0,0,1,1,1,1]])
+for i in range(7):
+    e = np.zeros(7, dtype=int); e[i] = 1
+    print(i + 1, H @ e % 2)
+\end{verbatim}
+which gives
+\[
+\begin{array}{c|ccccccc}
+i & 1 & 2 & 3 & 4 & 5 & 6 & 7 \\ \hline
+H\mathbf{e}_i &
+\begin{bmatrix}1\\0\\0\end{bmatrix} &
+\begin{bmatrix}0\\1\\0\end{bmatrix} &
+\begin{bmatrix}1\\1\\0\end{bmatrix} &
+\begin{bmatrix}0\\0\\1\end{bmatrix} &
+\begin{bmatrix}1\\0\\1\end{bmatrix} &
+\begin{bmatrix}0\\1\\1\end{bmatrix} &
+\begin{bmatrix}1\\1\\1\end{bmatrix}
+\end{array}
+\]
+All seven are different and none are $\mathbf{0}$. Reading each one bottom to top gives $i$ in binary
+(for example, $H\mathbf{e}_6 = (0,1,1)$ reads as $110_2 = 6$).
+
+\textbf{iii.}
+The syndrome of $\mathbf{r}$ is $(1, 1, 0)$, which matches $H\mathbf{e}_3$ and nothing else in the table
+(bottom to top, $011_2 = 3$). So
+\[
+\boxed{\text{bit 3 was corrupted}}
+\]
+We know this because flipping bit $i$ always gives syndrome $H\mathbf{e}_i$ (shown in part iv), and all seven of those are different,
+so only bit 3 could give $(1,1,0)$.
+
+To fix it, we flip bit 3 back by adding $\mathbf{e}_3$:
+\[
+\mathbf{c} = \mathbf{r} + \mathbf{e}_3 = (1, 0, 0, 1, 1, 0, 0),
+\qquad
+H\mathbf{c} = (1 + 0 + 1 + 0,\ 0 + 0 + 0 + 0,\ 1 + 1 + 0 + 0) = (0, 0, 0). \checkmark
+\]
+It passes the parity-check, so it's a valid codeword. Reading positions $3$, $5$, $6$, $7$ gives the original message $(0, 1, 0, 0)$.
+
+\textbf{iv.}
+$\mathbf{r} = \mathbf{c} + \mathbf{e}_i$ means a valid codeword $\mathbf{c}$ was sent, and then bit $i$ got flipped.
+So $\mathbf{r}$ isn't a codeword anymore, but it's only one bit away from one.
+
+When we apply the parity-check, we can split it up because $H$ is linear, and $H\mathbf{c} = \mathbf{0}$ because $\mathbf{c}$ is a codeword:
+\[
+H\mathbf{r} = H(\mathbf{c} + \mathbf{e}_i) = H\mathbf{c} + H\mathbf{e}_i = \mathbf{0} + H\mathbf{e}_i = H\mathbf{e}_i.
+\]
+So \textbf{the syndrome only depends on which bit got flipped, not on what was sent}.
+It's always column $i$ of $H$, and since all the columns are different (part ii), the syndrome tells us exactly which bit it was.
+
+This confirms part iii: $H\mathbf{r} = (1,1,0) = H\mathbf{e}_3$, so $\mathbf{r} = \mathbf{c} + \mathbf{e}_3$, meaning bit 3 was flipped.
+And $\mathbf{c} = \mathbf{r} + \mathbf{e}_3 = (1,0,0,1,1,0,0)$, which we already checked is in $C$. \checkmark
+
+\textbf{v.}
+There are only $2^3 = 8$ possible syndromes (each one is 3 bits), but there are $2^7 = 128$ possible ways for bits to get flipped.
+So lots of different errors have to end up with the same syndrome.
+
+For example, flipping bits 1 and 6 vs.\ flipping bits 2 and 5:
+\[
+H(\mathbf{e}_1 + \mathbf{e}_6) = \begin{bmatrix}1\\0\\0\end{bmatrix} + \begin{bmatrix}0\\1\\1\end{bmatrix} = \begin{bmatrix}1\\1\\1\end{bmatrix},
+\qquad
+H(\mathbf{e}_2 + \mathbf{e}_5) = \begin{bmatrix}0\\1\\0\end{bmatrix} + \begin{bmatrix}1\\0\\1\end{bmatrix} = \begin{bmatrix}1\\1\\1\end{bmatrix}.
+\]
+These are different errors with the same syndrome. That syndrome is also $H\mathbf{e}_7$, so in both cases the decoder would
+think bit 7 was flipped and ``fix'' the wrong bit.
+
+In general, two errors $\mathbf{e}$ and $\mathbf{e}'$ give the same syndrome when $\mathbf{e} + \mathbf{e}'$ is a codeword,
+because then $H\mathbf{e} + H\mathbf{e}' = H(\mathbf{e} + \mathbf{e}') = \mathbf{0}$, so $H\mathbf{e} = H\mathbf{e}'$ (adding and subtracting are the same in mod 2).
+Here, $(\mathbf{e}_1 + \mathbf{e}_6) + (\mathbf{e}_2 + \mathbf{e}_5) = (1,1,0,0,1,1,0) = \mathbf{c}_2 + \mathbf{c}_3$, which is a codeword.
+
+This is also why part iii had to assume only one bit was flipped: flipping bits 1 and 2 gives $(1,1,0)$ too.
+So this code can fix one flipped bit, but two or more can trick it.
+
+\end{document}
