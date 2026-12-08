@@ -1,0 +1,149 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{titling}
+\setlength{\droptitle}{-3em}
+
+\title{HW-9}
+\author{
+Greyson Knippel \\[4pt]
+CPSC 321, Fall 2026\\[4pt]
+}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+%============================================================
+\section*{Question 1}
+
+the longest length over all films is 185. all 6 films with that length have
+a replacement cost above the average over all films. rows may be in any order
+
+\subsection*{output}
+{\small
+\begin{verbatim}
+ film_id |        title        | length | replacement_cost
+---------+---------------------+--------+------------------
+     349 | GANGS PRIDE         |    185 |            27.99
+     609 | MUSCLE BRIGHT       |    185 |            23.99
+     690 | POND SEATTLE        |    185 |            25.99
+     817 | SOLDIERS EVOLUTION  |    185 |            27.99
+     872 | SWEET BROTHERHOOD   |    185 |            27.99
+     991 | WORST BANGER        |    185 |            26.99
+(6 rows)
+\end{verbatim}
+}
+
+%============================================================
+\section*{Question 2}
+
+\texttt{NOT EXISTS} keeps an actor only if no G-rated film is found for them
+
+\subsection*{output}
+{\small
+\begin{verbatim}
+ actor_id | first_name | last_name
+----------+------------+-----------
+      194 | MERYL      | ALLEN
+(1 row)
+\end{verbatim}
+}
+
+%============================================================
+\section*{Question 3}
+
+foreign and documentary are tied with 11 films, so both are returned.
+rows may be in any order
+
+\subsection*{output}
+{\small
+\begin{verbatim}
+    name     | num_films
+-------------+-----------
+ Foreign     |        11
+ Documentary |        11
+(2 rows)
+\end{verbatim}
+}
+
+%============================================================
+\section*{Question 4}
+
+the average only counts PG films rented at least once. first 10 of 91 rows
+shown
+
+\subsection*{output}
+{\small
+\begin{verbatim}
+ film_id |         title          | num_rentals
+---------+------------------------+-------------
+     103 | BUCKET BROTHERHOOD     |          34
+     382 | GRIT CLOCKWORK         |          32
+     369 | GOODFELLAS SALUTE      |          31
+     753 | RUSH GOODFELLAS        |          31
+     341 | FROST HEAD             |          30
+     374 | GRAFFITI LOVE          |          30
+     869 | SUSPECTS QUILLS        |          30
+     595 | MOON BUNCH             |          29
+     875 | TALENTED HOMICIDE      |          29
+     893 | TITANS JERK            |          29
+(91 rows)
+\end{verbatim}
+}
+
+%============================================================
+\section*{Question 5}
+
+the number of distinct stores a film is in is compared to the number of rows
+in \texttt{store}, so no fixed store count is assumed. first 10 of 269 rows
+shown
+
+\subsection*{output}
+{\small
+\begin{verbatim}
+ film_id |            title
+---------+-----------------------------
+       4 | AFFAIR PREJUDICE
+       6 | AGENT TRUMAN
+      11 | ALAMO VIDEOTAPE
+      12 | ALASKA PHANTOM
+      16 | ALLEY EVOLUTION
+      21 | AMERICAN CIRCUS
+      35 | ARACHNOPHOBIA ROLLERCOASTER
+      37 | ARIZONA BANG
+      43 | ATLANTIS CAUSE
+      48 | BACKLASH UNDEFEATED
+(269 rows)
+\end{verbatim}
+}
+
+%============================================================
+\newpage
+\section*{Question 6}
+
+the classification uses the unrounded average, and only the displayed average
+is rounded. ratings sort in the order G, PG, PG-13, R, NC-17. first 10 of 958
+rows shown
+
+\subsection*{output}
+{\footnotesize
+\begin{verbatim}
+ film_id |            title            | rating | num_rentals | avg_rentals | classification
+---------+-----------------------------+--------+-------------+-------------+----------------
+       2 | ACE GOLDFINGER              | G      |           7 |       16.22 | below average
+       4 | AFFAIR PREJUDICE            | G      |          23 |       16.22 | above average
+       5 | AFRICAN EGG                 | G      |          12 |       16.22 | below average
+      11 | ALAMO VIDEOTAPE             | G      |          24 |       16.22 | above average
+      22 | AMISTAD MIDSUMMER           | G      |          21 |       16.22 | above average
+      25 | ANGELS LIFE                 | G      |          22 |       16.22 | above average
+      26 | ANNIE IDENTITY              | G      |          22 |       16.22 | above average
+      39 | ARMAGEDDON LOST             | G      |          21 |       16.22 | above average
+      43 | ATLANTIS CAUSE              | G      |          24 |       16.22 | above average
+      46 | AUTUMN CROW                 | G      |          11 |       16.22 | below average
+(958 rows)
+\end{verbatim}
+}
+
+\end{document}
