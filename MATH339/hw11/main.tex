@@ -19,31 +19,27 @@ compiled with \LaTeX{}
 A = \begin{bmatrix} -1 & 0 & 1 \\ 0 & 1 & 0 \\ 0 & 2 & -1 \end{bmatrix}
 \]
 
-\subsection*{(a) characteristic equation}
+\subsection*{(a)}
 
-the characteristic equation is $\det(A - \lambda I) = 0$. subtract $\lambda$ from each diagonal entry:
 \[
 A - \lambda I = \begin{bmatrix} -1-\lambda & 0 & 1 \\ 0 & 1-\lambda & 0 \\ 0 & 2 & -1-\lambda \end{bmatrix}
 \]
 
-expand down column 1
+expanding down column 1
 \[
 \det(A - \lambda I) = (-1-\lambda)\det\begin{bmatrix} 1-\lambda & 0 \\ 2 & -1-\lambda \end{bmatrix}
+= (-1-\lambda)(1-\lambda)(-1-\lambda)
+= (1-\lambda)(1+\lambda)^2
 \]
 
-the $2 \times 2$ determinant is $(1-\lambda)(-1-\lambda) - (0)(2) = (1-\lambda)(-1-\lambda)$, so
+multiplying out
 \[
-\det(A - \lambda I) = (-1-\lambda)(1-\lambda)(-1-\lambda) = (1-\lambda)(1+\lambda)^2
+(1-\lambda)(\lambda^2 + 2\lambda + 1) = -\lambda^3 - \lambda^2 + \lambda + 1
 \]
 
-multiply it out: $(1+\lambda)^2 = \lambda^2 + 2\lambda + 1$, then
+so the characteristic equation is
 \[
-(1-\lambda)(\lambda^2 + 2\lambda + 1) = \lambda^2 + 2\lambda + 1 - \lambda^3 - 2\lambda^2 - \lambda = -\lambda^3 - \lambda^2 + \lambda + 1
-\]
-
-set it to 0
-\[
-\boxed{\lambda^3 + \lambda^2 - \lambda - 1 = 0}
+\lambda^3 + \lambda^2 - \lambda - 1 = 0
 \]
 
 \section*{5.2 - 21}
@@ -52,125 +48,105 @@ set it to 0
 A = \begin{bmatrix} 1 & 0 & 0 \\ 0 & -2 & 1 \\ 1 & -2 & 1 \end{bmatrix}
 \]
 
-\subsection*{eigenvalues}
-
-\[
-A - \lambda I = \begin{bmatrix} 1-\lambda & 0 & 0 \\ 0 & -2-\lambda & 1 \\ 1 & -2 & 1-\lambda \end{bmatrix}
-\]
-
-expand across row 1 (only the first entry is nonzero):
+expanding across row 1
 \[
 \det(A - \lambda I) = (1-\lambda)\det\begin{bmatrix} -2-\lambda & 1 \\ -2 & 1-\lambda \end{bmatrix}
+= (1-\lambda)\left[(-2-\lambda)(1-\lambda) + 2\right]
+= (1-\lambda)(\lambda^2 + \lambda)
+= (1-\lambda)\lambda(\lambda + 1)
 \]
 
-the $2 \times 2$: $(-2-\lambda)(1-\lambda) - (1)(-2) = (\lambda^2 + \lambda - 2) + 2 = \lambda^2 + \lambda = \lambda(\lambda + 1)$, so
+so $\lambda = 0, 1, -1$
+
+$\lambda = 0$ :
 \[
-\det(A - \lambda I) = (1-\lambda)\,\lambda\,(\lambda + 1) = 0
-\quad\Longrightarrow\quad
-\lambda = 0,\ 1,\ -1
+A = \begin{bmatrix} 1 & 0 & 0 \\ 0 & -2 & 1 \\ 1 & -2 & 1 \end{bmatrix}
 \]
+$x = 0$ and $z = 2y$, so $\mathbf{v}_1 = (0, 1, 2)$
 
-\subsection*{eigenvectors}
-
-solve $(A - \lambda I)\mathbf{v} = \mathbf{0}$ for each one, with $\mathbf{v} = (x, y, z)$.
-
-\textbf{$\lambda = 0$:}
-\[
-A - 0I = \begin{bmatrix} 1 & 0 & 0 \\ 0 & -2 & 1 \\ 1 & -2 & 1 \end{bmatrix}
-\]
-row 1: $x = 0$. row 2: $-2y + z = 0$, so $z = 2y$. row 3: $0 - 2y + 2y = 0$, nothing new. let $y = 1$:
-\[
-\mathbf{v}_1 = \begin{bmatrix} 0 \\ 1 \\ 2 \end{bmatrix}
-\]
-
-\textbf{$\lambda = 1$:}
+$\lambda = 1$ :
 \[
 A - I = \begin{bmatrix} 0 & 0 & 0 \\ 0 & -3 & 1 \\ 1 & -2 & 0 \end{bmatrix}
 \]
-row 2: $-3y + z = 0$, so $z = 3y$. row 3: $x - 2y = 0$, so $x = 2y$. let $y = 1$:
-\[
-\mathbf{v}_2 = \begin{bmatrix} 2 \\ 1 \\ 3 \end{bmatrix}
-\]
+$z = 3y$ and $x = 2y$, so $\mathbf{v}_2 = (2, 1, 3)$
 
-\textbf{$\lambda = -1$:}
+$\lambda = -1$ :
 \[
 A + I = \begin{bmatrix} 2 & 0 & 0 \\ 0 & -1 & 1 \\ 1 & -2 & 2 \end{bmatrix}
 \]
-row 1: $2x = 0$, so $x = 0$. row 2: $-y + z = 0$, so $z = y$. row 3: $0 - 2y + 2y = 0$, nothing new. let $y = 1$:
-\[
-\mathbf{v}_3 = \begin{bmatrix} 0 \\ 1 \\ 1 \end{bmatrix}
-\]
+$x = 0$ and $z = y$, so $\mathbf{v}_3 = (0, 1, 1)$
 
-\subsection*{diagonalize}
-
-3 different eigenvalues means 3 independent eigenvectors, so $A$ is diagonalizable. put the eigenvectors in as the columns of $P$, and the eigenvalues down $D$ in the same order:
+3 distinct eigenvalues so $A$ is diagonalizable, with
 \[
-P = \begin{bmatrix} 0 & 2 & 0 \\ 1 & 1 & 1 \\ 2 & 3 & 1 \end{bmatrix},
+P = \begin{bmatrix} 0 & 2 & 0 \\ 1 & 1 & 1 \\ 2 & 3 & 1 \end{bmatrix}
 \qquad
-D = \begin{bmatrix} 0 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & -1 \end{bmatrix},
+D = \begin{bmatrix} 0 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & -1 \end{bmatrix}
 \qquad
 P^{-1}AP = D
 \]
 
-check with $AP = PD$ 
+check: $AP = PD$
 \[
 AP = \begin{bmatrix} 1 & 0 & 0 \\ 0 & -2 & 1 \\ 1 & -2 & 1 \end{bmatrix}\begin{bmatrix} 0 & 2 & 0 \\ 1 & 1 & 1 \\ 2 & 3 & 1 \end{bmatrix}
-= \begin{bmatrix} 0 & 2 & 0 \\ 0 & 1 & -1 \\ 0 & 3 & -1 \end{bmatrix},
-\qquad
-PD = \begin{bmatrix} 0 \cdot 0 & 2 \cdot 1 & 0 \cdot (-1) \\ 1 \cdot 0 & 1 \cdot 1 & 1 \cdot (-1) \\ 2 \cdot 0 & 3 \cdot 1 & 1 \cdot (-1) \end{bmatrix}
 = \begin{bmatrix} 0 & 2 & 0 \\ 0 & 1 & -1 \\ 0 & 3 & -1 \end{bmatrix}
+= \begin{bmatrix} 0 & 2 & 0 \\ 1 & 1 & 1 \\ 2 & 3 & 1 \end{bmatrix}\begin{bmatrix} 0 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & -1 \end{bmatrix}
+= PD
 \]
 
-\section*{5.4 - 1}
+\section*{5.4 - 5}
 
-\subsection*{(a) transition matrix}
-
-two states: city and suburbs. each column is where people \textit{from} that place end up, so each column adds to 1.
-\begin{itemize}
-\item from city: 15\% move to suburbs, so $1 - 0.15 = 0.85$ stay
-\item from suburbs: 8\% move to city, so $1 - 0.08 = 0.92$ stay
-\end{itemize}
+states are healthy, ill, dead. half of healthy get sick, a quarter of ill die, and dead stays dead
 \[
-T = \begin{bmatrix} 0.85 & 0.08 \\ 0.15 & 0.92 \end{bmatrix}
+T = \begin{bmatrix} 0.5 & 0 & 0 \\ 0.5 & 0.75 & 0 \\ 0 & 0.25 & 1 \end{bmatrix}
+\]
+
+steady state, $(T - I)\mathbf{v} = \mathbf{0}$
+\[
+T - I = \begin{bmatrix} -0.5 & 0 & 0 \\ 0.5 & -0.25 & 0 \\ 0 & 0.25 & 0 \end{bmatrix}
+\]
+$x = 0$, $y = 0$, $z$ free, and the entries add to 1 so
+\[
+\mathbf{v} = \begin{bmatrix} 0 \\ 0 \\ 1 \end{bmatrix}
+\]
+nobody is healthy or ill in the long run, so the epidemic gets taken care of
+
+for how long, look at powers of $T$
+\[
+T^{10} \approx \begin{bmatrix} 0.001 & 0 & 0 \\ 0.111 & 0.056 & 0 \\ 0.888 & 0.944 & 1 \end{bmatrix}
 \qquad
-\begin{matrix} \leftarrow \text{to city} \\ \leftarrow \text{to suburbs} \end{matrix}
+T^{21} \approx \begin{bmatrix} 0 & 0 & 0 \\ 0.005 & 0.002 & 0 \\ 0.995 & 0.998 & 1 \end{bmatrix}
 \]
-column 1 is from city, column 2 is from suburbs
+at 10 months up to 11\% are still ill, at 21 months it's under half a percent. so about 21 months
 
-\subsection*{(b) population after 10 years}
+\section*{5.4 - 6}
 
-1.4 million are in the city, so $2 - 1.4 = 0.6$ million are in the suburbs (in millions):
+states are smoker, nonsmoker. 55\% of smokers quit so 0.45 stay, 20\% of nonsmokers start so 0.80 stay
 \[
-\mathbf{x}_0 = \begin{bmatrix} 1.4 \\ 0.6 \end{bmatrix}
+T = \begin{bmatrix} 0.45 & 0.20 \\ 0.55 & 0.80 \end{bmatrix}
+\qquad
+\mathbf{x}_0 = \begin{bmatrix} 0.7 \\ 0.3 \end{bmatrix}
 \]
 
-each year multiplies by $T$ once, so after 10 years $\mathbf{x}_{10} = T^{10}\mathbf{x}_0$
+5 years
 \[
-T^{10} \approx \begin{bmatrix} 0.3956 & 0.3223 \\ 0.6044 & 0.6777 \end{bmatrix}
+\mathbf{x}_5 = T^5\mathbf{x}_0 \approx \begin{bmatrix} 0.2674 & 0.2664 \\ 0.7326 & 0.7336 \end{bmatrix}\begin{bmatrix} 0.7 \\ 0.3 \end{bmatrix} \approx \begin{bmatrix} 0.2671 \\ 0.7329 \end{bmatrix}
 \]
-\[
-\mathbf{x}_{10} \approx \begin{bmatrix} 0.3956(1.4) + 0.3223(0.6) \\ 0.6044(1.4) + 0.6777(0.6) \end{bmatrix}
-\approx \begin{bmatrix} 0.747 \\ 1.253 \end{bmatrix}
-\]
-so about 0.747 million in the city and 1.253 million in the suburbs
 
-\subsection*{(c) steady-state vector}
-
-the steady state $\mathbf{v}$ doesnt change when you multiply by $T$, so $T\mathbf{v} = \mathbf{v}$
+10 years
 \[
-T - I = \begin{bmatrix} -0.15 & 0.08 \\ 0.15 & -0.08 \end{bmatrix}
+\mathbf{x}_{10} = T^{10}\mathbf{x}_0 \approx \begin{bmatrix} 0.2667 & 0.2667 \\ 0.7333 & 0.7333 \end{bmatrix}\begin{bmatrix} 0.7 \\ 0.3 \end{bmatrix} \approx \begin{bmatrix} 0.2667 \\ 0.7333 \end{bmatrix}
 \]
-row 1: $-0.15x + 0.08y = 0$, so $y = \frac{0.15}{0.08}x = \frac{15}{8}x$. row 2 is just row 1 times $-1$.
 
-its a probability vector, so the entries add to 1:
-\[
-x + \tfrac{15}{8}x = 1 \;\Rightarrow\; \tfrac{23}{8}x = 1 \;\Rightarrow\; x = \tfrac{8}{23}, \quad y = \tfrac{15}{8}\cdot\tfrac{8}{23} = \tfrac{15}{23}
-\]
-\[
-\boxed{\mathbf{v} = \begin{bmatrix} 8/23 \\ 15/23 \end{bmatrix} \approx \begin{bmatrix} 0.348 \\ 0.652 \end{bmatrix}}
-\]
-so long-term about 34.8\% live in the city and 65.2\% in the suburbs.
+so about 26.7\% smoke after 5 years and after 10
 
-check: $T\mathbf{v} = \begin{bmatrix} 0.85(8) + 0.08(15) \\ 0.15(8) + 0.92(15) \end{bmatrix}\frac{1}{23} = \begin{bmatrix} 8 \\ 15 \end{bmatrix}\frac{1}{23} = \mathbf{v}$
+long run, $(T - I)\mathbf{v} = \mathbf{0}$
+\[
+T - I = \begin{bmatrix} -0.55 & 0.20 \\ 0.55 & -0.20 \end{bmatrix}
+\]
+$-0.55x + 0.20y = 0$ so $y = \frac{11}{4}x$. entries add to 1
+\[
+x + \frac{11}{4}x = 1 \quad\Rightarrow\quad x = \frac{4}{15}, \quad y = \frac{11}{15}
+\]
+so in the long run $\frac{4}{15} \approx 26.7\%$ smoke
 
 \end{document}
