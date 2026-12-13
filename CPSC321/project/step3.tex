@@ -1,0 +1,231 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.75in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage[normalem]{ulem} % \dashuline for partial keys
+\usepackage[hidelinks]{hyperref}
+
+\titleformat{\section}{\large\bfseries}{}{0em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0em}{}
+\titlespacing*{\section}{0pt}{1.4ex}{0.6ex}
+\titlespacing*{\subsection}{0pt}{1ex}{0.4ex}
+\setlist{itemsep=1pt, topsep=2pt}
+\setlength{\parskip}{0.5ex}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{1.5em}
+
+\lstset{
+  language=SQL, basicstyle=\ttfamily\small, columns=fullflexible,
+  keywordstyle=\bfseries, commentstyle=\color{gray}\itshape,
+  morekeywords={SERIAL, BOOLEAN, REFERENCES, CASCADE},
+  breaklines=true, showstringspaces=false,
+}
+
+% R(a, b, c) helpers: \pk for primary key attributes
+\newcommand{\pk}[1]{\underline{#1}}
+\newcommand{\rel}[2]{\textsf{#1}(#2)}
+
+\title{\vspace{-2em}CPSC 321 project --- step 3\\[0.3em]
+\large schema and implementation start : steam library value \& backlog tracker}
+\author{Greyson Knippel}
+\date{December 1, 2026}
+
+\begin{document}
+\maketitle
+\vspace{-2em}
+
+%=====================================================================
+\section{Relational schema}
+
+Primary keys are underlined. Every relationship table has a composite key made
+from the keys of the entities it connects.
+
+\begin{itemize}[leftmargin=*, itemsep=4pt]
+  \item \rel{app\_user}{\pk{user\_id}, username, email, steam\_id}\\
+    no foreign keys. username, email, and steam\_id are each unique
+  \item \rel{developer}{\pk{dev\_id}, name}\quad no foreign keys
+  \item \rel{publisher}{\pk{pub\_id}, name}\quad no foreign keys
+  \item \rel{tag}{\pk{tag\_id}, name}\quad no foreign keys
+  \item \rel{genre}{\pk{genre\_id}, name}\quad no foreign keys
+  \item \rel{game}{\pk{app\_id}, title, release\_date, review\_pct, on\_windows,
+    on\_mac, on\_linux, dev\_id, pub\_id}\\
+    foreign keys: dev\_id $\rightarrow$ developer(dev\_id),
+    pub\_id $\rightarrow$ publisher(pub\_id)
+  \item \rel{game\_tag}{\pk{app\_id, tag\_id}}\\
+    foreign keys: app\_id $\rightarrow$ game(app\_id),
+    tag\_id $\rightarrow$ tag(tag\_id)
+  \item \rel{game\_genre}{\pk{app\_id, genre\_id}}\\
+    foreign keys: app\_id $\rightarrow$ game(app\_id),
+    genre\_id $\rightarrow$ genre(genre\_id)
+  \item \rel{purchase}{\pk{user\_id, app\_id}, price\_paid, purchase\_date,
+    hours\_played}\\
+    foreign keys: user\_id $\rightarrow$ app\_user(user\_id),
+    app\_id $\rightarrow$ game(app\_id)
+  \item \rel{backlog\_entry}{\pk{user\_id, app\_id}, priority, status,
+    date\_added, target\_date, completed\_date}\\
+    foreign key: (user\_id, app\_id) $\rightarrow$ purchase(user\_id, app\_id)
+  \item \rel{price\_record}{\pk{app\_id, recorded\_date}, price}\\
+    foreign key: app\_id $\rightarrow$ game(app\_id)
+\end{itemize}
+
+\subsection{how the ER diagram maps to tables}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{entities:} user, game, developer, publisher, tag, and genre each
+    become a table with the same key. user is named \textsf{app\_user} because
+    \texttt{user} is a reserved word in postgreSQL.
+  \item \textbf{one to many (developed\_by, published\_by):} each game has
+    exactly one developer and publisher, so dev\_id and pub\_id are
+    \texttt{NOT NULL} foreign keys in \textsf{game}, not separate tables.
+  \item \textbf{many to many (owns, backlogs, tagged, in\_genre):} each becomes
+    its own table keyed by both sides. The attributes on owns and backlogs go
+    in \textsf{purchase} and \textsf{backlog\_entry}.
+  \item \textbf{weak entity (PriceRecord):} \textsf{price\_record} gets the
+    owner's key app\_id plus the partial key recorded\_date as its primary key.
+    Its foreign key uses \texttt{ON DELETE CASCADE}, so it is deleted with its game.
+  \item \textbf{change from step 2:} the step 2 notes say ``a user can only
+    backlog a game they own'' had to be checked in the application. In the
+    schema, \textsf{backlog\_entry} references \textsf{purchase} instead of
+    \textsf{app\_user} and \textsf{game} separately, so the database enforces
+    it. Deleting a purchase (UC1) also deletes its backlog entry, but removing
+    a backlog entry (UC4) keeps the purchase.
+  \item \textbf{other constraints:} prices and hours are non negative, priority
+    is 1--5, status is one of \textit{backlog}, \textit{playing},
+    \textit{completed}, or \textit{dropped}, and completed\_date is set exactly
+    when status is \textit{completed} (UC3). The ``at least one'' (\texttt{1..*})
+    participation constraints from the ER diagram cannot be written as table
+    constraints, so the loading script makes sure every game has a genre and a
+    price record.
+\end{itemize}
+
+The tables are in third normal form: every non key attribute depends on the
+whole key and nothing else (e.g., a game's developer name is stored once in
+\textsf{developer}, not repeated in \textsf{game}).
+
+%=====================================================================
+\newpage
+\section{CREATE TABLE statements}
+these are from \texttt{schema.sql}, which was run on the gonzaga server
+\lstinputlisting[firstline=10]{schema.sql}
+
+%=====================================================================
+\newpage
+\section{proposed application}
+
+\textbf{languages and interface:} a web app with two parts.
+\begin{itemize}[leftmargin=*]
+  \item \textbf{python REST services} (\texttt{api.py}, fastAPI). This is the
+    only part that talks to the database. Every endpoint calls a function in
+    \texttt{steam\_ops.py}, which uses psycopg 3 with parameterized queries,
+    and returns the results as JSON.
+  \item \textbf{typescript web front end} (react + vite). It calls the
+    endpoints with \texttt{fetch} and shows the results as pages, forms,
+    tables, and filters. It never really connects to postgreSQL directly.
+\end{itemize}
+
+\smallskip
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}
+    >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{6.6cm}@{}}
+\toprule
+page (use cases) & what the user can do & endpoints \\
+\midrule
+library (UC1, UC3) & record a purchase (game, price paid, purchase date,
+  hours), delete one, and refresh hours from the Steam API &
+  \texttt{GET}, \texttt{POST /users/\{id\}/purchases}\newline
+  \texttt{DELETE /users/\{id\}/purchases/\{app\}}\newline
+  \texttt{POST /users/\{id\}/purchases/refresh} \\
+\addlinespace
+backlog (UC2--UC5) & add an owned game, change its status or priority, remove
+  it, and filter by tag, days in backlog, priority, price paid, and status at
+  the same time &
+  \texttt{GET}, \texttt{POST /users/\{id\}/backlog}\newline
+  \texttt{PATCH}, \texttt{DELETE /users/\{id\}/backlog/\{app\}} \\
+\addlinespace
+catalog search (UC6) & filter by price, tag, genre, review score, release
+  date, platform, and ``not owned'' & \texttt{GET /games?max\_price=\ldots} \\
+\addlinespace
+value report (UC7) & genre summary, overpaid tags (adjustable limits), and
+  regret games & \texttt{GET /users/\{id\}/value-report} \\
+\addlinespace
+recommendations (UC8) & games sharing at least three tags with the user's best
+  value games, under a maximum price &
+  \texttt{GET /users/\{id\}/recommendations} \\
+\addlinespace
+price history (UC9) & each game's lowest recorded price and whether today's
+  price beats its average & \texttt{GET /games/\{app\}/prices} \\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+a separate command line loader (\texttt{load\_steam.py}, python + psycopg)
+fills the catalog from the steam store API and steamSpy and records prices for
+UC9.
+
+%=====================================================================
+\section{implemented use case: UC7 value report}
+
+\textbf{files:} \texttt{schema.sql} (tables), \texttt{sample\_data.sql}
+(3 users, 19 games, 22 purchases, 9 backlog entries, 38 price records),
+\texttt{steam\_ops.py} (queries). For step 3 the output is shown with a
+temporary streamlit page (\texttt{app.py}) that calls the same
+\texttt{steam\_ops.py} functions the REST services will use; the typescript
+front end replaces it in step 4.
+
+The report uses all three kinds of analysis questions:
+\begin{enumerate}[label=(\arabic*), leftmargin=*]
+  \item \textbf{value by genre:} \texttt{GROUP BY} genre with \texttt{COUNT}
+    and \texttt{SUM}; cost per hour is total spent $\div$ total hours.
+  \item \textbf{overpaid tags:} \texttt{GROUP BY} tag with
+    \texttt{HAVING SUM(price\_paid) > \%s AND AVG(hours\_played) < \%s}. Both
+    limits are parameters (default \$50 and 10 hours).
+  \item \textbf{regret games:} a subquery computes the user's average cost per
+    hour, and games above it are listed. Games that were paid for but never
+    played count as regret games.
+\end{enumerate}
+
+\subsection{sample output (user \texttt{greyson}, default limits)}
+{\small
+\begin{verbatim}
+Games owned: 14   Total spent: $309.86   Total hours: 776.5   Avg cost per hour: $0.40
+
+Value by genre
+Genre       Games   Spent     Hours   Cost per hour
+RPG             6   $227.44   341.5   $0.67
+Action          9   $187.41   306.5   $0.61
+Adventure       5   $97.45    170.5   $0.57
+Strategy        3   $87.47    380.5   $0.23
+Simulation      1   $14.99     88.0   $0.17
+Indie           8   $84.92    653.5   $0.13
+Casual          1   $4.99      40.0   $0.12
+
+Tags you tend to overpay for (spent more than $50, fewer than 10 hours per game)
+Tag            Games   Spent     Avg hours
+Open World         3   $143.97   4.8
+First-Person       2   $60.98    9.3
+Sci-fi             2   $60.98    9.3
+
+Regret games (cost per hour above $0.40)
+Game                    Price paid   Hours   Cost per hour
+Red Dead Redemption 2   $23.99         0.0   never played
+Disco Elysium           $19.99         1.5   $13.33
+Cyberpunk 2077          $59.99         6.5   $9.23
+ELDEN RING              $59.99         8.0   $7.50
+Celeste                 $4.99          2.5   $2.00
+Baldur's Gate 3         $59.99        95.0   $0.63
+\end{verbatim}
+}
+
+\IfFileExists{value_report.png}{
+  \subsection{Screenshot}
+  \begin{center}
+    \includegraphics[width=0.9\linewidth, height=0.85\textheight, keepaspectratio]{value_report.png}
+  \end{center}
+}{}
+
+\end{document}
